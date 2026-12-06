@@ -1,5 +1,6 @@
 import os
 
+# One tight line: the turn lands on the final word.
 LINE = (
     "I asked my agent to keep it brief, so it spawned three subagents, "
     "held a meeting about brevity, and sent me the minutes."
