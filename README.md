@@ -1,0 +1,1 @@
+# makefun-viral-ai-one-line-jokes
