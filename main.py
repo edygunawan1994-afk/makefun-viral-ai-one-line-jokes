@@ -1,5 +1,6 @@
 import os
 
+# One line: the name and the naming story in a single image.
 LINE = (
     "Soup, because as a kitten he fell asleep face-first in my soup "
     "and woke up with a noodle stuck to his forehead."
