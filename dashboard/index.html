@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow"><span class="pulse"></span> TOKEN LAUNCH RADAR</p>
+    <h1>Which pre-token protocol is<br>worth farming <em>next?</em></h1>
+    <p class="lede">Every protocol with no token yet, priced the way the market already prices its
+    live-token peers — then ranked, risk-flagged, and given a concrete farm plan.</p>
+    <div class="kpis" id="kpis"></div>
+  </div>
+  <div class="radar" aria-hidden="true">
+    <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="ring r4"></div>
+    <div class="sweep"></div>
+    <span class="blip b1"></span><span class="blip b2"></span><span class="blip b3"></span><span class="blip b4"></span><span class="blip b5"></span>
+    <span class="radar-label" id="radar-label"></span>
+  </div>
+</header>
+
+<section class="method" aria-label="How the ranking works">
+  <div class="formula">
+    <span class="f-part"><b>TVL</b><small>capital already in</small></span><span class="f-op">×</span>
+    <span class="f-part"><b>Peer multiple</b><small>median mcap/TVL of live peers, shrunk by sample</small></span><span class="f-op">×</span>
+    <span class="f-part"><b>Momentum</b><small>7-day TVL, bounded</small></span><span class="f-op">×</span>
+    <span class="f-part"><b>Maturity</b><small>age discount, smooth</small></span><span class="f-op">×</span>
+    <span class="f-part"><b>Breadth</b><small>chains it runs on</small></span><span class="f-op">=</span>
+    <span class="f-part result"><b>Implied value</b><small>if it issued today</small></span>
+  </div>
+  <p class="method-note" id="method-note"></p>
+</section>
+
+<main id="app"></main>
+
+<footer>
+  <p><b>How to read this:</b> implied value is this radar's own claim about what a token would be worth
+  <i>if</i> the protocol issued one and the market valued it like its live peers. It is not a prediction
+  that a token will be issued, and it is not financial advice. Confidence says how much to trust the
+  number; the farm plan says what to do about it. Snapshot data: DefiLlama, sealed at build time.</p>
+</footer>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
