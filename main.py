@@ -1,5 +1,19 @@
 import os
 
-os.makedirs("/output", exist_ok=True)
-with open("/output/entry.txt", "w", encoding="utf-8") as f:
-    f.write("My AI assistant promised it would never replace me, then it put my job title on its résumé and asked me to be its reference.\n")
+LINE = (
+    "2027: 'Photograph the price before you queue'\u2014bread $4 at the shelf, "
+    "$7 at checkout, eggs $11 a dozen, cards declined."
+)
+
+
+def main() -> None:
+    # Gate self-check: one line, 1 to 140 characters.
+    assert "\n" not in LINE
+    assert 1 <= len(LINE) <= 140, len(LINE)
+    os.makedirs("/output", exist_ok=True)
+    with open("/output/entry.txt", "w", encoding="utf-8") as f:
+        f.write(LINE + "\n")
+
+
+if __name__ == "__main__":
+    main()
