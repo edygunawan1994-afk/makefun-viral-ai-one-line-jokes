@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emerald Derby — Kite Rovers v Ember United</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #07130d; height: 100%; }
+  body { display: grid; place-items: center; font-family: Georgia, 'Times New Roman', serif; }
+  #wrap { width: min(1280px, 100vw); }
+  canvas { display: block; width: 100%; height: auto; background: #14532d;
+           box-shadow: 0 18px 60px rgba(0,0,0,.65); cursor: crosshair; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="pitch" width="1280" height="720"
+    aria-label="Emerald Derby soccer game: Kite Rovers against Ember United"></canvas>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
