@@ -1,5 +1,6 @@
 import os
 
+# LOCK-3 formula: character, sound and quality stay fixed; only [action] changes per scene.
 ENTRY = """LOCK-3:only [action] changes.
 TEMPLATE:"[STYLE]+[CHAR verbatim]+[action,camera]+[light];neg:new face/wardrobe,morph,text"
 TOOLS:NanoBanana sheet→Kling ref-video 9:16,1080x1920,24fps,5-8s,seed4217,ref.85,motion.4;ElevenLabs;library piano;CapCut.
