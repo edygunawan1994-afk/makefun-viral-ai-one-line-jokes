@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bloomword — plant seed letters, grow words</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌸%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<main id="app">
+  <aside id="panel">
+    <h1>BLOOM<span>WORD</span></h1>
+    <p class="tagline">Plant the glowing <b>seed letter</b> in words.<br>Every word you grow blooms the garden.</p>
+    <section class="howto">
+      <h2>How to play</h2>
+      <ol>
+        <li><b>Click neighbouring tiles</b> (or type letters) to spell a word of 3+ letters.</li>
+        <li>Press <b>Enter</b> — or click the last tile again — to grow it. Used tiles bloom and are replanted with fresh letters.</li>
+        <li>Words containing the <b class="seedword">seed letter</b> plant it. Plant it 3 times to bloom a flower, gain <b>+10s</b> and level up.</li>
+        <li><b>Golden tiles</b> double a word. Fast words build your <b>combo ×</b>. Long words earn time.</li>
+      </ol>
+      <p class="keys">Type letters to spell · Enter grow · ⌫ undo · Esc clear</p>
+    </section>
+    <section id="quest">
+      <div class="questlabel">SEED QUEST</div>
+      <div id="questbody"></div>
+      <div id="garden" aria-label="flowers bloomed"></div>
+    </section>
+  </aside>
+
+  <section id="stage">
+    <header id="hud">
+      <div class="stat"><label>SCORE</label><strong id="score">0</strong></div>
+      <div class="stat"><label>TIME</label><strong id="time">90</strong></div>
+      <div class="stat"><label>COMBO</label><strong id="combo">×1</strong></div>
+      <div class="stat"><label>LEVEL</label><strong id="level">1</strong></div>
+      <div class="stat"><label>BEST</label><strong id="best">0</strong></div>
+    </header>
+    <div id="timebar"><div id="timefill"></div></div>
+    <div id="wordbar">
+      <div id="current"><span class="placeholder">click tiles to spell…</span></div>
+      <button id="grow" type="button">Grow ↵</button>
+    </div>
+    <div id="board" role="grid" aria-label="letter garden"></div>
+    <div id="feedback" aria-live="polite"></div>
+    <div id="controls">
+      <button id="hint" type="button">Hint (−40)</button>
+      <button id="shuffle" type="button">Shuffle (−5s)</button>
+      <button id="pause" type="button">Pause</button>
+      <button id="mute" type="button">Mute</button>
+      <button id="restart" type="button">New garden</button>
+    </div>
+  </section>
+
+  <aside id="side">
+    <h2>Grown words</h2>
+    <ul id="found"></ul>
+    <div id="sidefoot">
+      <p><b>The twist:</b> the board is a garden, not a grid to drain. Growing a word replants its tiles, and the seed letter keeps moving the goal — so no two minutes ever play the same.</p>
+    </div>
+  </aside>
+
+  <div id="overlay" hidden>
+    <div id="card">
+      <h2 id="cardtitle">The garden rests</h2>
+      <p id="rank"></p>
+      <div id="cardstats"></div>
+      <button id="again" type="button">Play again</button>
+    </div>
+  </div>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
