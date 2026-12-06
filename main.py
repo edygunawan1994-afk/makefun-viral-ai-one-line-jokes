@@ -1,5 +1,6 @@
 import os
 
+# One vivid, specific forecast line, under the 140-character gate.
 LINE = (
     "2027: 'Photograph the price before you queue'\u2014bread $4 at the shelf, "
     "$7 at checkout, eggs $11 a dozen, cards declined."
