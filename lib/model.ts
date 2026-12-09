@@ -66,6 +66,9 @@ export interface BoardRow {
   implied_value_usd: number;
   scenario_usd: { bear: number; base: number; bull: number };
   confidence: number;
+  farm_priority: number;
+  risk_adjusted_value_usd: number;
+  category_rank: number;
   risk: 'Low' | 'Medium' | 'High';
   risk_flags: string[];
   tier: 'Prime' | 'Strong' | 'Watch' | 'Early';
@@ -90,6 +93,8 @@ export interface RadarData {
   live_peers: number;
   global_multiple: number;
   watchlist_size: number;
+  watchlist_covered: number;
+  total_risk_adjusted_usd: number;
   board_size: number;
   total_implied_usd: number;
   categories: { name: string; count: number }[];
@@ -105,7 +110,7 @@ export class SnapshotError extends Error {
   }
 }
 
-export const MODEL_VERSION = 'radar-2 peer-calibrated';
+export const MODEL_VERSION = 'radar-3 farm-priority';
 const DAY_MS = 86_400_000;
 const SHRINK_K = 4; // pseudo-peers of global median blended into every category
 const MULT_MIN = 0.02;
@@ -202,6 +207,9 @@ interface Scored {
   bear: number;
   bull: number;
   confidence: number;
+  farm_priority: number;
+  risk_adjusted_value_usd: number;
+  category_rank: number;
   risk: BoardRow['risk'];
   flags: string[];
   rationale: string[];
@@ -321,7 +329,16 @@ export function buildRadar(snapshot: Snapshot): { board: BoardRow[]; radar: Rada
 
   const scored = [...chosen.values()].map((p) => ({ p, s: score(p, snapshot, global, byCategory) }));
   scored.sort((a, b) => b.s.implied - a.s.implied || (a.p.slug < b.p.slug ? -1 : 1));
-  const board: BoardRow[] = scored.map(({ p, s }, i) => ({
+  const maxLog = Math.log10(Math.max(...scored.map(({ s }) => s.implied)));
+  const minLog = Math.log10(Math.min(...scored.map(({ s }) => s.implied)));
+  const catSeen = new Map<string, number>();
+  const board: BoardRow[] = scored.map(({ p, s }, i) => {
+    const cat = p.category ?? 'Uncategorised';
+    const categoryRank = (catSeen.get(cat) ?? 0) + 1;
+    catSeen.set(cat, categoryRank);
+    const sizeScore = maxLog === minLog ? 50 : ((Math.log10(s.implied) - minLog) / (maxLog - minLog)) * 100;
+    const farmPriority = Math.round(clamp(0.55 * sizeScore + 0.35 * s.confidence + (s.risk === 'Low' ? 10 : s.risk === 'Medium' ? 4 : -6), 1, 99));
+    return {
     rank: i + 1,
     slug: p.slug,
     name: p.name,
@@ -339,6 +356,9 @@ export function buildRadar(snapshot: Snapshot): { board: BoardRow[]; radar: Rada
     implied_value_usd: s.implied,
     scenario_usd: { bear: s.bear, base: s.implied, bull: s.bull },
     confidence: s.confidence,
+    farm_priority: farmPriority,
+    risk_adjusted_value_usd: Math.round(s.implied * s.confidence / 100),
+    category_rank: categoryRank,
     risk: s.risk,
     risk_flags: s.flags,
     tier: s.implied >= 2.5e8 && s.confidence >= 55 ? 'Prime' : s.implied >= 7.5e7 ? 'Strong' : s.implied >= 2e7 ? 'Watch' : 'Early',
@@ -352,7 +372,8 @@ export function buildRadar(snapshot: Snapshot): { board: BoardRow[]; radar: Rada
       age_days: s.age,
     },
     farm_steps: farmSteps(p, s.age, s.risk),
-  }));
+    };
+  });
 
   const countBy = (values: string[]): { name: string; count: number }[] => {
     const m = new Map<string, number>();
@@ -368,6 +389,8 @@ export function buildRadar(snapshot: Snapshot): { board: BoardRow[]; radar: Rada
     live_peers: global.peers,
     global_multiple: global.median,
     watchlist_size: snapshot.watchlist.length,
+    watchlist_covered: board.filter((r) => r.on_watchlist).length,
+    total_risk_adjusted_usd: board.reduce((n, r) => n + r.risk_adjusted_value_usd, 0),
     board_size: board.length,
     total_implied_usd: board.reduce((n, r) => n + r.implied_value_usd, 0),
     categories: countBy(board.map((r) => r.category ?? 'Uncategorised')),

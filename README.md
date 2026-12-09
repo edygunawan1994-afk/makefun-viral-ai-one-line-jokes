@@ -23,7 +23,7 @@ implied = TVL × peer_multiple × momentum × maturity × breadth
 - **Maturity** — `0.55 + 0.45·(1 − exp(−age_days/540))`: young protocols are discounted smoothly.
 - **Breadth** — `1 + min(0.16, 0.04·log2(chains))`.
 
-Every row also carries a 0–100 **confidence** score (peer sample, age, momentum calm, scale,
+Every row also carries a **farm priority** (0–100: log-scaled implied size, confidence and risk — where a farmer's next hour earns most), a **risk-adjusted value** (implied × confidence), its rank inside its category, and a 0–100 **confidence** score (peer sample, age, momentum calm, scale,
 chain breadth), named **risk flags**, bear/base/bull scenarios from the peer quartiles, and a
 six-step category-specific **farm plan** with capital, gas and time costs. Wrapped, staked,
 bridged and exchange products are excluded — their token already exists. The $50M watchlist is

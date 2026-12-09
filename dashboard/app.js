@@ -18,7 +18,7 @@ if (!D) {
 document.getElementById('kpis').innerHTML = [
   [D.scanned, 'protocols scanned', ''],
   [D.board_size, 'pre-token ranked', 'hot'],
-  [D.watchlist_size + '/' + D.watchlist_size, 'watchlist covered', ''],
+  [(D.watchlist_covered ?? D.watchlist_size) + '/' + D.watchlist_size, 'watchlist covered', ''],
   [D.live_peers, 'live peers pricing it', ''],
   [money(D.total_implied_usd), 'total implied value', 'hot'],
 ].map(([v, l, c]) => `<div class="kpi ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
@@ -58,6 +58,7 @@ function filtered() {
     tvl: (a, b) => b.tvl_usd - a.tvl_usd,
     momentum: (a, b) => (b.change_7d ?? -999) - (a.change_7d ?? -999),
     value: (a, b) => b.implied_value_usd * b.confidence - a.implied_value_usd * a.confidence,
+    priority: (a, b) => (b.farm_priority ?? 0) - (a.farm_priority ?? 0) || b.implied_value_usd - a.implied_value_usd,
   }[state.sort];
   return rows.sort(by);
 }
@@ -86,7 +87,7 @@ function controls(count) {
     <select id="f-tier" aria-label="Tier">${options(['Prime', 'Strong', 'Watch', 'Early'].map((name) => ({ name, count: D.rows.filter((r) => r.tier === name).length })), state.tier, 'All tiers')}</select>
     <select id="f-risk" aria-label="Risk">${options(['Low', 'Medium', 'High'].map((name) => ({ name, count: D.rows.filter((r) => r.risk === name).length })), state.risk, 'Any risk')}</select>
     <select id="f-sort" aria-label="Sort">
-      ${[['implied', 'Sort: implied value'], ['value', 'Sort: value × confidence'], ['confidence', 'Sort: confidence'], ['tvl', 'Sort: TVL'], ['momentum', 'Sort: 7-day momentum']]
+      ${[['implied', 'Sort: implied value'], ['value', 'Sort: value × confidence'], ['priority', 'Sort: farm priority'], ['confidence', 'Sort: confidence'], ['tvl', 'Sort: TVL'], ['momentum', 'Sort: 7-day momentum']]
         .map(([v, l]) => `<option value="${v}" ${state.sort === v ? 'selected' : ''}>${l}</option>`).join('')}
     </select>
     <label><input type="checkbox" id="f-watch" ${state.watchlistOnly ? 'checked' : ''}> Watchlist only</label>
@@ -100,7 +101,7 @@ function rowHtml(r) {
   return `<button class="row" data-open="${esc(r.slug)}">
     <span class="rk ${r.rank <= 3 ? 'top' : ''}">${r.rank}</span>
     <span><span class="name">${esc(r.name)}</span>
-      <span class="meta"><span class="chip">${esc(r.category || 'Uncategorised')}</span>${r.on_watchlist ? '<span class="chip watch">watchlist</span>' : ''}${esc(r.chains.slice(0, 3).join(' · '))}${r.chains.length > 3 ? ' +' + (r.chains.length - 3) : ''}</span></span>
+      <span class="meta"><span class="chip">${esc(r.category || 'Uncategorised')}</span>${r.on_watchlist ? '<span class="chip watch">watchlist</span>' : ''}<span class="chip">farm priority ${r.farm_priority ?? '—'}</span>${esc(r.chains.slice(0, 3).join(' · '))}${r.chains.length > 3 ? ' +' + (r.chains.length - 3) : ''}</span></span>
     <span class="num hide-m">${money(r.tvl_usd)}<small>TVL</small></span>
     <span class="num hide-m ${pctClass(r.change_7d)}">${pct(r.change_7d)}<small>7-day TVL</small></span>
     <span class="num">${money(r.implied_value_usd)}<small>implied · ${r.model.peer_multiple.toFixed(2)}× peers</small><span class="bar"><i style="width:${barW}%"></i></span></span>
@@ -193,6 +194,9 @@ function renderDetail(slug) {
           <div><dt>Tracked since</dt><dd>${esc(r.listed_at || 'unknown')}</dd></div>
           <div><dt>Age</dt><dd>${r.age_days === null ? 'unknown' : r.age_days + ' days'}</dd></div>
           <div><dt>Token</dt><dd>none recorded</dd></div>
+          <div><dt>Farm priority</dt><dd>${r.farm_priority ?? '—'}/100</dd></div>
+          <div><dt>Risk-adjusted value</dt><dd>${money(r.risk_adjusted_value_usd ?? r.implied_value_usd)}</dd></div>
+          <div><dt>Category rank</dt><dd>#${r.category_rank ?? '—'} in ${esc(r.category || 'Uncategorised')}</dd></div>
           <div><dt>Chains</dt><dd>${r.chains.length}</dd></div>
         </dl>
       </section>
